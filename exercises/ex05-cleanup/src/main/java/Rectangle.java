@@ -2,9 +2,9 @@ public class Rectangle {
     private double width;
     private double height;
 
-    public Rectangle(double w,double h){
-        this.width=w;
-        this.height=h;
+    public Rectangle(double width,double height){
+        this.width = width;
+        this.height = height;
     }
 
     /**
@@ -12,7 +12,7 @@ public class Rectangle {
      * @return the area of the rectangle
      */
     public double area(){
-        return this.width*this.height;
+        return this.width * this.height;
     }
 
     /**
@@ -20,8 +20,8 @@ public class Rectangle {
      * @param factor: scales the height and width by factor
      */
     public void scale(double factor) {
-      width = width * factor;
-      height = height * factor;
+      this.width *= factor;
+      this.height *= factor;
     }
 
     /**
@@ -30,9 +30,6 @@ public class Rectangle {
      * @return whether this rectangle is larger than the other rectangle
      */
     public boolean isLargerThan(Rectangle other){
-        if(area() > other.area())
-            return true;
-        else
-            return false;
+        return area() > other.area();
     }
 }
