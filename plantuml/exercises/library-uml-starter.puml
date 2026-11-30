@@ -27,19 +27,90 @@ abstract class Item {
   + getCatalogueNumber() : String
 }
 
-' TODO: add boxes for Book and DVD. What differs between them — a whole class,
-'       or just the value of a loan-period field?
+' Only some items can be borrowed, so borrowing lives in an interface that
+' reference-only items do not realize.
+interface Borrowable {
+  + getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: reference-only items cannot be borrowed at all. Decide how to say that
-'       in the diagram: a subclass, or an interface (e.g. "Borrowable") that
-'       only some items realize?
+' Books and DVDs differ only in their loan period. They are still separate
+' subclasses here because the specification names them as distinct kinds of
+' item. A single class with a loanPeriodDays field would also be defensible.
+abstract class BorrowableItem {
+  - borrower : Member
+  - holds : List<Hold>
+  + {abstract} getLoanPeriodDays() : int
+  + isOnLoan() : boolean
+  + borrow(member : Member) : void
+  + returnItem() : void
+  + placeHold(member : Member) : Hold
+}
 
-' TODO: add Member and Librarian. What do they have in common? Add the common
-'       supertype if you think one is warranted.
+class Book {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add whatever represents a hold, and connect it to the classes that need
-'       to know about it.
+class DVD {
+  + getLoanPeriodDays() : int
+}
 
-' TODO: add the arrows between all of your types.
+class ReferenceItem {
+}
+
+' A hold is remembered by the item it is placed on, because that object
+' exists and is easy to find when the item is returned.
+class Hold {
+  - member : Member
+  - item : BorrowableItem
+  + getMember() : Member
+  + getItem() : BorrowableItem
+}
+
+' The only things Member and Librarian clearly share are being a person the
+' library knows about. The spec does not say how librarians log in, so the
+' common supertype holds only a name.
+abstract class Person {
+  - name : String
+  + getName() : String
+}
+
+class Member {
+  - memberNumber : String
+  - lateFee : double
+  + getMemberNumber() : String
+  + getLateFee() : double
+  + waiveLateFee() : void
+}
+
+class Librarian {
+  + addItem(catalogue : Catalogue, item : Item) : void
+  + waiveLateFee(member : Member) : void
+}
+
+class Catalogue {
+  - items : List<Item>
+  + addItem(item : Item) : void
+  + findByCatalogueNumber(number : String) : Item
+}
+
+Item <|-- BorrowableItem
+Item <|-- ReferenceItem
+Borrowable <|.. BorrowableItem
+BorrowableItem <|-- Book
+BorrowableItem <|-- DVD
+
+Person <|-- Member
+Person <|-- Librarian
+
+Catalogue o--> "*" Item
+BorrowableItem --> "0..1" Member : borrower
+BorrowableItem o--> "*" Hold : holds
+Hold --> "1" Member
+Librarian ..> Catalogue
+Librarian ..> Member
 
 @enduml
